@@ -47,13 +47,15 @@ expressed <- rownames(expr_clean)
 # ── FIGURE 1: SERPINE1 BLOOD-TO-BRAIN BRIDGE ─────────────────────────────────
 cat("\n=== Building SERPINE1 blood-brain bridge figure ===\n")
 
-# Aim 1 postmortem brain values (GSE188847; Aim 1 dissertation Section 4.3.3 / Table 4:
-# SERPINE1 log2FC = +1.23 among RELA targets; RELA NES = +5.44)  # [v1.1.0] source cited
+# Postmortem brain values from the 54-sample GSE188847 analysis (covid-brain-aging-54;
+# Elechi 2026, doi:10.20944/preprints202611.1757.v1):
+#   DEG_results_n45_apeglm.csv           SERPINE1 log2FC = +2.22, padj = 2.3e-6
+#   DEG_corrected_vs_uncorrected_n45.csv SERPINE1 corrected LFC = +0.02, padj = 0.35 (composition-driven)
 aim1_serpine1 <- data.frame(
-  dataset   = "Postmortem Brain\n(GSE188847, Aim 1)",
-  group     = c("Control","COVID-19"),
-  log2FC    = c(0, 1.23),         # RELA target, from Aim 1 results
-  context   = "RELA regulon target\nNES = +5.44"
+  model  = factor(c("Uncorrected", "Composition-\ncorrected"),
+                  levels = c("Uncorrected", "Composition-\ncorrected")),
+  log2FC = c(2.22, 0.02),
+  label  = c("+2.22\npadj = 2.3e-6", "+0.02\npadj = 0.35 (NS)")
 )
 
 # Aim 2 blood values — direct expression
@@ -97,18 +99,16 @@ p_serp_blood <- ggplot(serp_blood,
 
 # Brain context bar (Aim 1 reference)
 p_serp_brain <- ggplot(aim1_serpine1,
-                        aes(x = group, y = log2FC,
-                            fill = group)) +
+                        aes(x = model, y = log2FC, fill = model)) +
   geom_col(width = 0.5, alpha = 0.85) +
-  scale_fill_manual(values = c("Control" = "grey70",
-                                "COVID-19" = "#B71C1C"),
+  scale_fill_manual(values = c("Uncorrected" = "#B71C1C",
+                                "Composition-\ncorrected" = "grey60"),
                     guide = "none") +
   geom_hline(yintercept = 0, linewidth = 0.5) +
-  annotate("text", x = 1.5, y = 1.35,
-           label = "RELA regulon target\nlog2FC = +1.23 in brain",
-           size = 3.2, fontface = "italic", colour = "#B71C1C") +
+  geom_text(aes(label = label), vjust = -0.3, size = 3.2) +
+  scale_y_continuous(limits = c(0, 2.8)) +
   labs(title    = "SERPINE1 in COVID-19 Postmortem Brain",
-       subtitle = "GSE188847 | Aim 1 — RELA/NF-kB regulon",
+       subtitle = "GSE188847 (22 COVID-19 vs 23 controls) | before and after cell-type correction",
        x = NULL,
        y = "log2 Fold Change (COVID-19 vs Control)") +
   theme_classic(base_size = 12) +
@@ -118,11 +118,11 @@ p_serp_brain <- ggplot(aim1_serpine1,
 # Combined bridge figure
 p_serpine1_bridge <- p_serp_blood + p_serp_brain +
   patchwork::plot_annotation(
-    title   = "SERPINE1: Blood-to-Brain NF-kB Bridge",
+    title   = "SERPINE1: Blood-to-Brain Bridge",
     subtitle = paste0(
       "Significantly elevated in Long COVID blood (p=",
       formatC(serp_wt$p.value, format="e", digits=1),
-      ") AND a RELA/NF-kB target upregulated in COVID-19 postmortem brain (Aim 1)"),
+      ") and upregulated in COVID-19 brain, where the increase is composition-driven"),
     theme = theme(
       plot.title    = element_text(face = "bold", size = 13),
       plot.subtitle = element_text(colour = "#B71C1C", size = 9,
@@ -159,13 +159,14 @@ if ("STAT1" %in% expressed) {
       round(median(stat1_df$STAT1[stat1_df$group=="Non_LongCOVID"]), 3), "\n")
   cat("  Wilcoxon p =", round(stat1_wt$p.value, 4), "\n")
 
-  # Aim 1 STAT1 reference values (Aim 1 Table 4: NES = +7.23, padj = 1.3e-10;
-  # composition-corrected DESeq2 LFC = +0.69, padj = 0.006)  # [v1.1.0] source cited
+  # Brain STAT1 values from the 54-sample GSE188847 analysis (covid-brain-aging-54):
+  #   VIPER NES = +4.94 (padj = 3.2e-5); DESeq2 LFC = +0.39 (padj = 0.015);
+  #   composition-corrected LFC = +0.21 (padj = 0.17, NS)
   aim1_stat1 <- data.frame(
-    metric  = c("VIPER NES\n(Aim 1 Brain)", "Cell-intrinsic LFC\n(Aim 1 Brain)"),
-    value   = c(7.23, 0.69),
-    context = c("Top activated TF\nNES = +7.23, padj = 1.3e-10",
-                "Post-composition correction\nLFC = +0.69, padj = 0.006")
+    metric = factor(c("VIPER NES", "log2FC\nuncorrected", "log2FC\ncomposition-\ncorrected"),
+                    levels = c("VIPER NES", "log2FC\nuncorrected", "log2FC\ncomposition-\ncorrected")),
+    value  = c(4.94, 0.39, 0.21),
+    label  = c("+4.94", "+0.39", "+0.21 (NS)")
   )
 
   p_stat1_blood <- ggplot(stat1_df,
@@ -189,13 +190,14 @@ if ("STAT1" %in% expressed) {
   p_stat1_brain <- ggplot(aim1_stat1,
                            aes(x = metric, y = value, fill = metric)) +
     geom_col(width = 0.5, alpha = 0.85) +
-    scale_fill_manual(values = c("VIPER NES\n(Aim 1 Brain)" = "#1A237E",
-                                  "Cell-intrinsic LFC\n(Aim 1 Brain)" = "#283593"),
+    scale_fill_manual(values = c("VIPER NES" = "#1A237E",
+                                  "log2FC\nuncorrected" = "#283593",
+                                  "log2FC\ncomposition-\ncorrected" = "grey60"),
                       guide = "none") +
-    geom_text(aes(label = round(value, 2)),
+    geom_text(aes(label = label),
               vjust = -0.5, size = 4, fontface = "bold") +
     labs(title    = "STAT1 in COVID-19 Postmortem Brain",
-         subtitle = "GSE188847 | Aim 1 — VIPER top TF + cell-intrinsic signal",
+         subtitle = "GSE188847 | regulon activity and expression before/after cell-type correction",
          x = NULL, y = "Effect Size") +
     theme_classic(base_size = 12) +
     theme(plot.title    = element_text(face = "bold", size = 11),
@@ -204,8 +206,8 @@ if ("STAT1" %in% expressed) {
 
   p_stat1_combined <- p_stat1_blood + p_stat1_brain +
     patchwork::plot_annotation(
-      title    = "STAT1: IFN/JAK-STAT Convergence Across Blood and Brain",
-      subtitle = "Top TF in postmortem brain (NES=+7.23) — tested in Long COVID peripheral blood",
+      title    = "STAT1: Blood-Brain Compartment Divergence",
+      subtitle = "Activated regulon in postmortem brain (NES=+4.94) but unchanged in Long COVID blood",
       theme    = theme(
         plot.title    = element_text(face = "bold", size = 13),
         plot.subtitle = element_text(colour = "#1A237E", size = 9,
@@ -263,7 +265,7 @@ p_sasp_panel <- ggplot(sasp_expr_long,
   scale_fill_manual(values = grp_cols, name = "Group") +
   labs(
     title    = "SASP/NF-kB Target Gene Expression in Long COVID Blood",
-    subtitle = paste0("Genes activated by RELA (NES=+5.44) in postmortem brain (Aim 1)",
+    subtitle = paste0("NF-kB-regulated SASP effectors (brain RELA NES=+6.91)",
                       " | GSE224615 | Wilcoxon"),
     x = NULL, y = "log2(normalized counts + 1)"
   ) +
@@ -299,16 +301,16 @@ integration_table <- data.frame(
     "Cell-intrinsic GRIN3A"
   ),
   Aim_1_Brain_Finding = c(
-    "Top VIPER TF: NES=+7.23, padj=1.3e-10; cell-intrinsic LFC=+0.69",
-    "RELA NES=+5.44, NFKB1 NES=+4.79; CXCL10/SOCS3/MMP9 upregulated",
-    "RELA regulon target; log2FC=+1.23 in COVID-19 brain",
+    "VIPER NES=+4.94, padj=3.2e-5; LFC=+0.39, composition-driven (corrected padj=0.17)",
+    "RELA NES=+6.91, NFKB1 NES=+6.83 (top two activated TFs)",
+    "log2FC=+2.22 (padj=2.3e-6); composition-driven (corrected LFC=+0.02, padj=0.35)",
     "Not directly measured in brain",
-    "86.7% of bulk signal is composition-driven (gliosis)",
+    "98.3% of DEGs are composition-driven (Elechi 2026)",
     "Not directly measured",
     "Not directly measured",
-    "Neuronal score delta=-0.168 (padj<0.001, BRETIGEA)",
-    "NES=-4.09; BEGAIN/LINGO1/KIF21B suppressed",
-    "Cell-intrinsic LFC=-0.55 (padj<0.001)"
+    "Neuronal score delta=-0.155 (padj=1.6e-5, BRETIGEA)",
+    "NES=-2.93 (padj=0.034)",
+    "Cell-intrinsic: corrected LFC=-0.44 (padj=0.012)"
   ),
   Aim_2_Blood_Finding = c(
     "No LC vs NonLC difference in blood (Wilcoxon p=0.746)",  # [v1.1.0] filled in logged result

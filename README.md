@@ -4,11 +4,15 @@
 
 R analysis code for the manuscript (in preparation):
 
-> **Peripheral SERPINE1/PAI-1 Elevation in Long COVID Converges with NF-κB Activation in COVID-19 Postmortem Brain: A Cross-Compartment Transcriptomic Biomarker of Cognitive Aging**
+> **Peripheral SERPINE1 Elevation in Long COVID Parallels a Composition-Driven SERPINE1 Increase in COVID-19 Postmortem Brain: A Cross-Compartment Transcriptomic Study**
 > Kelechi Wisdom Elechi
-> Glenn Biggs Institute for Alzheimer's & Neurodegenerative Diseases · UT Health San Antonio · Barshop Institute
+> Glenn Biggs Institute for Alzheimer's & Neurodegenerative Diseases · UT Health San Antonio
 
 ---
+
+## Version note (v1.2.0)
+
+v1.2.0 updates the brain (GSE188847) values hard-coded in `scripts/04_integration.R` to the 54-sample analysis in [covid-brain-aging-54](https://github.com/kelyto30/covid-brain-aging-54) (Elechi 2026, [doi:10.20944/preprints202611.1757.v1](https://doi.org/10.20944/preprints202611.1757.v1)), and adds the composition-corrected results. The earlier values came from an older 51-sample run. Blood analyses are unchanged.
 
 ## Version note (v1.1.0)
 
@@ -21,7 +25,7 @@ v1.0.0 contained scripts rewritten after the fact; they did not match the analys
 | GEO accession | Description | Used as |
 |---|---|---|
 | [GSE224615](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE224615) | Long COVID vs. non-Long COVID PBMC bulk RNA-seq (Yin et al., 2023, *Nature Immunology*) | Primary analysis (36 samples; 35 after outlier removal: LC = 22, non-LC = 13) |
-| [GSE188847](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE188847) | COVID-19 vs. control postmortem frontal cortex RNA-seq | Brain values taken from the Aim 1 analysis (VIPER/DoRothEA, DESeq2) and hard-coded in script 04 with their source cited |
+| [GSE188847](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE188847) | COVID-19 vs. control postmortem frontal cortex RNA-seq | Brain values (54 samples; DESeq2 22 COVID-19 vs 23 controls, with and without cell-type composition correction; VIPER/DoRothEA; BRETIGEA) taken from [covid-brain-aging-54](https://github.com/kelyto30/covid-brain-aging-54) and hard-coded in script 04 with their source cited |
 
 **Before running:** download the supplementary file `GSE224615_DEGs.xlsx` from the GSE224615 GEO page and place it in `data/`. Script 01 downloads the series-matrix metadata itself with GEOquery.
 
@@ -59,7 +63,9 @@ Rscript scripts/05_effect_sizes_sensitivity.R # effect sizes + sensitivity analy
 | Immunosenescence GSVA | no set significant (all padj = 0.986) |
 | Immunosenescence Panel vs SASP Core | Pearson r = −0.337, p = 0.047 |
 | STAT1 in blood | Wilcoxon p = 0.746 |
-| SERPINE1 in brain (Aim 1, GSE188847) | log2FC = +1.23, RELA regulon target (RELA NES = +5.44) |
+| SERPINE1 in brain (GSE188847) | log2FC = +2.22 (padj = 2.3e-6); composition-corrected log2FC = +0.02 (padj = 0.35): composition-driven |
+| STAT1 in brain (GSE188847) | VIPER NES = +4.94; log2FC = +0.39, composition-corrected +0.21 (padj = 0.17) |
+| NF-κB regulons in brain | RELA NES = +6.91, NFKB1 NES = +6.83 |
 
 \* Script 04 prints padj = 0.0018 because it rounds p to 4 decimals before the BH step; the exact value, from unrounded p, is 0.0019 (reported by script 05).
 

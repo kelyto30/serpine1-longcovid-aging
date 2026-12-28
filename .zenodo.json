@@ -4,16 +4,9 @@
   "creators": [
     {
       "name": "Elechi, Kelechi Wisdom",
-      "affiliation": "UT Health San Antonio / Barshop Institute"
+      "affiliation": "Glenn Biggs Institute for Alzheimer's & Neurodegenerative Diseases, UT Health San Antonio"
     }
   ],
   "license": "MIT",
-  "keywords": [
-    "Long COVID",
-    "SERPINE1",
-    "PAI-1",
-    "senescence",
-    "GSVA",
-    "transcriptomics"
-  ]
+  "keywords": ["Long COVID", "SERPINE1", "PAI-1", "senescence", "GSVA", "transcriptomics"]
 }
